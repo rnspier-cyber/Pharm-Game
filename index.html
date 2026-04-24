@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Retro Pharm: Mastery Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-color: #0d0d0d;
+        --text-glow: 0 0 10px;
+        --pink: #ff00ff;
+        --cyan: #00ffff;
+        --green: #39ff14;
+        --yellow: #ffff00;
+        --orange: #ff9900;
+        --purple: #9d00ff;
+        --red: #ff003c;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        color: var(--cyan);
+        font-family: 'Press Start 2P', cursive;
+        text-align: center;
+        margin: 0;
+        padding: 20px;
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* Scanline Effect */
+    body::after {
+        content: " ";
+        display: block;
+        position: fixed;
+        top: 0; left: 0; bottom: 0; right: 0;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    h1, h2, h3 { text-shadow: var(--text-glow) currentColor; margin-bottom: 20px; line-height: 1.4; }
+    
+    .c-acei { color: var(--pink); text-shadow: var(--text-glow) var(--pink); }
+    .c-beta { color: var(--cyan); text-shadow: var(--text-glow) var(--cyan); }
+    .c-diur { color: var(--yellow); text-shadow: var(--text-glow) var(--yellow); }
+    .c-abx { color: var(--green); text-shadow: var(--text-glow) var(--green); }
+    .c-cns { color: var(--purple); text-shadow: var(--text-glow) var(--purple); }
+    .c-gi { color: var(--orange); text-shadow: var(--text-glow) var(--orange); }
+    .c-card { color: var(--red); text-shadow: var(--text-glow) var(--red); }
+
+    .container {
+        max-width: 900px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 20px;
+        border: 4px solid var(--pink);
+        box-shadow: 0 0 15px var(--pink), inset 0 0 15px var(--pink);
+        background-color: #111;
+        position: relative;
+        z-index: 3;
+    }
+
+    button {
+        background-color: transparent;
+        color: var(--yellow);
+        font-family: 'Press Start 2P', cursive;
+        border: 2px solid var(--yellow);
+        padding: 15px 20px;
+        margin: 10px auto;
+        cursor: pointer;
+        text-shadow: 0 0 5px var(--yellow);
+        box-shadow: 0 0 10px var(--yellow), inset 0 0 5px var(--yellow);
+        transition: all 0.1s;
+        font-size: 12px;
+        width: 80%;
+        display: block;
+        line-height: 1.4;
+    }
+
+    button:hover, button:active {
+        background-color: var(--yellow);
+        color: #000;
+        box-shadow: 0 0 20px var(--yellow);
+    }
+
+    .hud {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        font-size: 14px;
+        border-bottom: 2px dashed var(--cyan);
+        padding-bottom: 10px;
+    }
+
+    .correct-txt { color: var(--green); text-shadow: 0 0 8px var(--green); }
+    .wrong-txt { color: var(--red); text-shadow: 0 0 8px var(--red); }
+
+    .hidden { display: none !important; }
+    
+    #question-text {
+        font-size: 16px;
+        margin: 30px 0;
+        color: #fff;
+    }
+
+    #patho-explanation {
+        color: #ddd;
+        font-size: 12px;
+        line-height: 1.8;
+        border: 1px solid #444;
+        padding: 15px;
+        background: #0a0a0a;
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    #music-toggle {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        font-size: 10px;
+        z-index: 10;
+        background: var(--bg-color);
+        width: auto;
+        padding: 10px;
+        margin: 0;
+    }
+
+    /* --- MOBILE OPTIMIZATIONS --- */
+    @media (max-width: 600px) {
+        body { padding: 10px; }
+        .container {
+            padding: 15px 10px;
+            border-width: 2px;
+            box-shadow: 0 0 10px var(--pink), inset 0 0 10px var(--pink);
+        }
+        h1 { font-size: 18px; }
+        h2 { font-size: 14px; }
+        h3 { font-size: 12px; }
+        .hud {
+            flex-direction: column;
+            gap: 10px;
+            font-size: 10px;
+            align-items: center;
+        }
+        #question-text {
+            font-size: 12px;
+            margin: 20px 0;
+        }
+        button {
+            width: 100%;
+            margin: 8px 0;
+            padding: 15px 10px;
+            font-size: 10px;
+        }
+        #sarcastic-comment { font-size: 12px !important; }
+        #patho-explanation {
+            font-size: 10px;
+            padding: 10px;
+        }
+        #music-toggle {
+            font-size: 8px;
+            bottom: 10px;
+            right: 10px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<button id="music-toggle" onclick="toggleMusic()">🎵 MUSIC: OFF</button>
+
+<div class="container" id="start-screen">
+    <h1 style="color: var(--pink);">ULTIMATE NCLEX DOOM</h1>
+    <h3 style="color: var(--cyan);">MASTERY EDITION: 152 Q's</h3>
+    <p style="font-size: 10px; line-height: 1.8;">Survive the 80s Pharmacology onslaught.</p>
+    <p style="font-size: 10px; color: var(--yellow); line-height: 1.8;">Win: 20 Correct<br>Game Over: 5 Wrong</p>
+    <button onclick="startGame()" style="margin-top: 30px;">INSERT COIN (START)</button>
+</div>
+
+<div class="container hidden" id="game-screen">
+    <div class="hud">
+        <span class="correct-txt">SCORE: <span id="score-display">0</span>/20</span>
+        <span class="wrong-txt">STRIKES: <span id="strikes-display">0</span>/5</span>
+    </div>
+    <div id="question-text"></div>
+    <div id="answers-container"></div>
+</div>
+
+<div class="container hidden" id="feedback-screen">
+    <h2 id="feedback-title"></h2>
+    <div id="sarcastic-comment" style="font-size: 16px; margin-bottom: 20px;"></div>
+    <div id="patho-explanation"></div>
+    <button onclick="nextQuestion()">NEXT >></button>
+</div>
+
+<div class="container hidden" id="end-screen">
+    <h1 id="end-title"></h1>
+    <p style="font-size: 12px; margin: 20px 0;">Final Score: <span id="final-score"></span>/20</p>
+    <h3 style="color: var(--pink);">YOUR NEW CAREER:</h3>
+    <h2 id="job-ranking" style="color: var(--yellow);"></h2>
+    <button onclick="location.reload()" style="margin-top: 30px;">REBOOT SYSTEM</button>
+</div>
+
+<script>
+    // --- 80s ARCADE JS SYNTHESIZER ---
+    let audioCtx;
+    let isPlaying = false;
+    let intervalId;
+    let noteIndex = 0;
+    const notes = [130.81, 130.81, 196.00, 130.81, 155.56, 155.56, 233.08, 155.56];
+
+    function toggleMusic() {
+        const btn = document.getElementById('music-toggle');
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (isPlaying) {
+            clearInterval(intervalId);
+            isPlaying = false;
+            btn.innerText = "🎵 MUSIC: OFF";
+        } else {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            intervalId = setInterval(playSynth, 250);
+            isPlaying = true;
+            btn.innerText = "🎵 MUSIC: ON";
+        }
+    }
+
+    function playSynth() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.value = notes[noteIndex];
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 800;
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start();
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+        osc.stop(audioCtx.currentTime + 0.2);
+        noteIndex = (noteIndex + 1) % notes.length;
+    }
+
+    function playSfx(type) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        if (type === 'correct') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        } else {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.4);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+    }
+
+    // --- GAME DATA ---
+    const sarcasticCorrect = [
+        "Wow, a lucky guess.", "Did you copy that from the smart kid?", 
+        "A broken clock is right twice a day.", "Color me mildly impressed. Very mildly.", 
+        "You actually read the textbook? Nerd.", "Your brain cell is working hard today.",
+        "Don't let it go to your head."
+    ];
+
+    const sarcasticWrong = [
+        "My dog could have answered that.", "Please tell me you aren't touching real patients.", 
+        "That was spectacularly wrong.", "I weep for the future of healthcare.", 
+        "Were your eyes closed when you clicked that?", "Google is free, you know.",
+        "RIP to your future license."
+    ];
+
+    const jobs = [
+        "Professional Paint Dryer Watcher", "Snail Walker", "Elevator Music Critic", 
+        "Pet Rock Therapist", "Window Licker Extraordinaire", "Decaffeinated Coffee Taste Tester", 
+        "Bubble Wrap Popper Assistant", "Traffic Light Color Coordinator", "Water Sommelier for Houseplants", 
+        "Cloud Shape Identifier", "Mosquito Swatting Specialist", "Vending Machine Restocker's Assistant", 
+        "Professional Line Stander", "Rubber Duck Debugger", "Entry-Level Bed Tester", 
+        "Mall Cop Trainee", "Assistant to the Regional Manager", "Glorified Band-Aid Applier", 
+        "Average Medical Drama Extra", "Adequate Healthcare Provider (Barely)"
+    ];
+
+    const allQuestions = [
+        // ---- SET 1: THE CORE MECHANISMS ----
+        { q: "A patient is prescribed an ACE Inhibitor ending in <span class='c-acei'>-pril</span>. What is the MOA and a primary side effect to watch for?", a: [ { text: "Vasodilation; dry cough & hyperkalemia", isCorrect: true }, { text: "Lowers HR; bronchospasm", isCorrect: false }, { text: "Vasoconstriction; hypokalemia", isCorrect: false }, { text: "Blocks calcium channels; peripheral edema", isCorrect: false } ], patho: "ACE Inhibitors stop the RAAS system from converting Angiotensin I to II, causing vasodilation. Inhibiting ACE leads to excess bradykinin in the lungs, causing that annoying dry cough!" },
+        { q: "You are about to administer a <span class='c-beta'>-olol</span> (Beta Blocker). The patient's BP is 110/70 and HR is 55. What is your priority action?", a: [ { text: "Hold the medication.", isCorrect: true }, { text: "Administer the medication slowly.", isCorrect: false }, { text: "Give the medication with food.", isCorrect: false }, { text: "Call a code blue.", isCorrect: false } ], patho: "Beta Blockers lower HR and BP. The strict safety rule: ALWAYS hold if the HR is under 60." },
+        { q: "A patient on a Loop Diuretic ending in <span class='c-diur'>-semide</span> pushes their IV dose way too fast. What organ just got wrecked?", a: [ { text: "The Ears (Ototoxicity)", isCorrect: true }, { text: "The Liver (Hepatotoxicity)", isCorrect: false }, { text: "The Lungs (Pulmonary Fibrosis)", isCorrect: false }, { text: "The Brain (Encephalopathy)", isCorrect: false } ], patho: "Loop diuretics like Furosemide dump fluid rapidly. When pushed IV too fast, fluid shifts in the inner ear disrupt endolymph fluid balance, causing permanent ototoxicity." },
+        { q: "Your patient overdosed on a Benzodiazepine ending in <span class='c-cns'>-pam</span>. What antidote are you sprinting to the Pyxis to get?", a: [ { text: "Flumazenil", isCorrect: true }, { text: "Naloxone (Narcan)", isCorrect: false }, { text: "Protamine Sulfate", isCorrect: false }, { text: "Vitamin K", isCorrect: false } ], patho: "Benzodiazepines enhance GABA. Flumazenil is a competitive antagonist directly at the GABA receptor site, blocking the benzo and waking the patient up." },
+        { q: "A patient taking an Antipsychotic ending in <span class='c-cns'>-ridone</span> develops a high fever (104 F) and severe muscle tremors. What is happening?", a: [ { text: "Neuroleptic Malignant Syndrome (NMS)", isCorrect: true }, { text: "Serotonin Syndrome", isCorrect: false }, { text: "Malignant Hyperthermia", isCorrect: false }, { text: "Stevens-Johnson Syndrome", isCorrect: false } ], patho: "NMS is a life-threatening neurologic emergency caused by severe dopamine blockade, wrecking the hypothalamus (high fevers) and basal ganglia (tremors)." },
+        { q: "What is the critical therapeutic window for the Anticonvulsant Phenytoin (<span class='c-cns'>-toin</span>)?", a: [ { text: "10-20 mcg/mL", isCorrect: true }, { text: "0.6-1.2 mEq/L", isCorrect: false }, { text: "2.0-3.0 INR", isCorrect: false }, { text: "50-100 mcg/mL", isCorrect: false } ], patho: "Phenytoin has a very narrow therapeutic index. Under 10 = they seize. Over 20 = severe toxicity (ataxia, nystagmus, slurred speech)." },
+        { q: "Which of these is the famous exception to the <span class='c-abx'>-mycin</span> Macrolide rule, is actually a Glycopeptide, and causes Red Man Syndrome if infused too fast?", a: [ { text: "Vancomycin", isCorrect: true }, { text: "Azithromycin", isCorrect: false }, { text: "Clindamycin", isCorrect: false }, { text: "Gentamicin", isCorrect: false } ], patho: "Vancomycin causes massive histamine release if given too rapidly via IV, dilating blood vessels and causing severe flushing/hypotension (Red Man Syndrome)." },
+        { q: "Your heart failure patient on <span class='c-card'>Digoxin</span> starts seeing green and yellow halos around the lights. What is the antidote?", a: [ { text: "Digoxin Immune Fab (Digibind)", isCorrect: true }, { text: "Acetylcysteine", isCorrect: false }, { text: "Calcium Gluconate", isCorrect: false }, { text: "Atropine", isCorrect: false } ], patho: "Digoxin toxicity alters color perception in the retina. Digibind contains antibodies that specifically bind to and neutralize digoxin molecules in the blood." },
+        { q: "A manic patient on <span class='c-cns'>Lithium</span> wants to start a severe low-sodium diet for weight loss. Why is this a terrible idea?", a: [ { text: "Low sodium causes the kidneys to retain Lithium, leading to toxicity.", isCorrect: true }, { text: "Lithium requires sodium to cross the blood-brain barrier.", isCorrect: false }, { text: "Low sodium neutralizes the Lithium, causing mania to return.", isCorrect: false }, { text: "It causes profound hypokalemia.", isCorrect: false } ], patho: "The kidneys cannot tell the difference between Lithium and Sodium. If sodium is restricted, the kidneys hoard ALL salts—including Lithium—pushing the patient into lethal Lithium toxicity (range: 0.6-1.2)." },
+        { q: "Your patient's INR is 6.0 while on <span class='c-card'>Warfarin</span>. They are bruised everywhere. What is the antidote?", a: [ { text: "Vitamin K", isCorrect: true }, { text: "Protamine Sulfate", isCorrect: false }, { text: "Fresh Frozen Plasma (FFP) only", isCorrect: false }, { text: "Deferoxamine", isCorrect: false } ], patho: "Warfarin inhibits Vitamin K-dependent clotting factors. Supplying a massive dose of Vitamin K forces the liver to bypass the block and synthesize clotting factors again." },
+        { q: "A patient on a continuous <span class='c-card'>Heparin</span> drip begins vomiting blood. What is the antidote?", a: [ { text: "Protamine Sulfate", isCorrect: true }, { text: "Vitamin K", isCorrect: false }, { text: "Flumazenil", isCorrect: false }, { text: "Naloxone", isCorrect: false } ], patho: "Protamine Sulfate is positively charged, and Heparin is negatively charged. They bind together in the blood, creating an inactive complex that neutralizes bleeding risk." },
+        { q: "How should you instruct your hypothyroid patient to take their <span class='c-cns'>Levothyroxine</span>?", a: [ { text: "In the morning, empty stomach, 30-60 mins before food.", isCorrect: true }, { text: "At bedtime with a heavy snack to prevent nausea.", isCorrect: false }, { text: "With meals to increase GI absorption.", isCorrect: false }, { text: "Only when feeling fatigued.", isCorrect: false } ], patho: "Food, calcium, iron, and antacids heavily bind to Levothyroxine in the GI tract, blocking absorption. It MUST be taken on an empty stomach." },
+        { q: "Omeprazole ends in <span class='c-gi'>-prazole</span> (like some -azoles). Is it an antifungal?", a: [ { text: "No, it is a Proton Pump Inhibitor (PPI) that stops stomach acid.", isCorrect: true }, { text: "Yes, it treats severe systemic fungal infections.", isCorrect: false }, { text: "No, it is an H2 Blocker.", isCorrect: false }, { text: "Yes, but only for topical fungal infections.", isCorrect: false } ], patho: "Examiners love this trick. Omeprazole ends in '-PRAZOLE'. It permanently binds to the H+/K+ ATPase pump in the stomach, shutting down gastric acid production." },
+        { q: "A patient on a <span class='c-card'>-statin</span> (Antilipidemic) complains of severe, unexplained muscle aches. What is the priority assessment?", a: [ { text: "Assess for Rhabdomyolysis (check CK levels).", isCorrect: true }, { text: "Assess for deep vein thrombosis.", isCorrect: false }, { text: "Assess for a torn Achilles tendon.", isCorrect: false }, { text: "Give them Tylenol, it's a normal side effect.", isCorrect: false } ], patho: "Statins can cause muscle breakdown (Rhabdomyolysis). Destroyed muscle fibers release myoglobin, which gets stuck in kidney tubules, causing acute renal failure." },
+        { q: "You are administering a 'Mean Old <span class='c-abx'>-mycin</span>' (Aminoglycoside). What TWO organs are you most worried about destroying?", a: [ { text: "Ears and Kidneys (Ototoxicity & Nephrotoxicity)", isCorrect: true }, { text: "Liver and Heart", isCorrect: false }, { text: "Lungs and Pancreas", isCorrect: false }, { text: "Brain and Stomach", isCorrect: false } ], patho: "Aminoglycosides accumulate heavily in the renal cortex and inner ear fluid, directly destroying proximal tubules of the kidneys and hair cells of the cochlea." },
+        { q: "You are teaching a young pregnant mother about taking a <span class='c-abx'>-cycline</span> (Tetracycline). What MUST you include?", a: [ { text: "Do not take with milk/antacids; it will stain the baby's teeth.", isCorrect: true }, { text: "Take with milk to coat the stomach.", isCorrect: false }, { text: "It requires regular INR checks.", isCorrect: false }, { text: "It will cause Achilles tendon ruptures.", isCorrect: false } ], patho: "Tetracyclines strongly bind to calcium. If taken during pregnancy or by young kids, the drug permanently binds to calcium in developing bones/teeth, causing dark staining." },
+        { q: "A patient takes Albuterol, a <span class='c-beta'>-terol</span> (Beta-2 Agonist), for an asthma attack. They complain of a racing heart. Your response?", a: [ { text: "Tachycardia is an expected side effect of bronchodilation.", isCorrect: true }, { text: "Hold the next dose, they are going into cardiac arrest.", isCorrect: false }, { text: "Give them a Beta Blocker immediately.", isCorrect: false }, { text: "Assess for Lithium toxicity.", isCorrect: false } ], patho: "Beta-2 Agonists aren't perfectly selective. They slightly stimulate Beta-1 receptors in the heart, causing expected tachycardia. Remember: 'Beta 1 = 1 Heart, Beta 2 = 2 Lungs'." },
+        { q: "Why would a provider switch a patient from an ACE Inhibitor (<span class='c-acei'>-pril</span>) to an ARB (<span class='c-acei'>-sartan</span>)?", a: [ { text: "The patient developed an intolerable dry cough.", isCorrect: true }, { text: "The patient needed a stronger blood thinner.", isCorrect: false }, { text: "The patient's heart rate was too low.", isCorrect: false }, { text: "The patient became hypokalemic.", isCorrect: false } ], patho: "ARBs do the same job as ACE inhibitors (vasodilation via blocking Angiotensin II) but DO NOT inhibit bradykinin breakdown, meaning no dry cough." },
+        { q: "Which of these medications are Calcium Channel Blockers despite NOT ending in <span class='c-card'>-dipine</span>?", a: [ { text: "Diltiazem & Verapamil", isCorrect: true }, { text: "Losartan & Valsartan", isCorrect: false }, { text: "Spironolactone & Eplerenone", isCorrect: false }, { text: "Amiodarone & Sotalol", isCorrect: false } ], patho: "Examiners use Diltiazem and Verapamil because they break the standard '-dipine' suffix rule. CCBs block calcium, forcing the heart to relax." },
+        { q: "Ondansetron (<span class='c-gi'>-setron</span>) effectively blocks nausea. What is a serious cardiac side effect to monitor on an ECG?", a: [ { text: "QT Prolongation", isCorrect: true }, { text: "ST Elevation", isCorrect: false }, { text: "First Degree Heart Block", isCorrect: false }, { text: "Ventricular Fibrillation", isCorrect: false } ], patho: "Serotonin (5-HT3) receptor antagonists delay the heart's repolarization phase, stretching out the QT interval, which can trigger a lethal arrhythmia (Torsades de Pointes)." },
+        { q: "A patient training for a marathon is put on a <span class='c-abx'>-floxacin</span> (Fluoroquinolone). What is a bizarre but heavily tested risk?", a: [ { text: "Achilles Tendon Rupture", isCorrect: true }, { text: "Ototoxicity", isCorrect: false }, { text: "Red Man Syndrome", isCorrect: false }, { text: "Rhabdomyolysis", isCorrect: false } ], patho: "Fluoroquinolones interfere with collagen synthesis, making tendons (especially the Achilles) brittle and highly prone to spontaneous rupture." },
+        { q: "What are the '4 S's' of the side effects caused by a Corticosteroid ending in <span class='c-cns'>-sone</span>?", a: [ { text: "Sugar (high), Salt (swelling), Sick (immunosuppressed), Sad (mood changes)", isCorrect: true }, { text: "Stones, Snoring, Sweating, Shaking", isCorrect: false }, { text: "Sleepy, Slow, Sluggish, Sad", isCorrect: false }, { text: "Sugar (low), Salt (low), Sick, Scared", isCorrect: false } ], patho: "Steroids mimic cortisol: gluconeogenesis (Sugar), mineralocorticoid water retention (Salt), lymphocyte suppression (Sick), and CNS chemistry alteration (Sad)." },
+        { q: "How do you correctly instruct a patient to take a Bisphosphonate ending in <span class='c-cns'>-dronate</span> for osteoporosis?", a: [ { text: "Take with water, stay upright for 30 minutes.", isCorrect: true }, { text: "Take right before bed with milk.", isCorrect: false }, { text: "Take with meals to prevent GI upset.", isCorrect: false }, { text: "Chew the pill thoroughly.", isCorrect: false } ], patho: "Bisphosphonates are extremely irritating to esophageal mucosa. The patient MUST sit upright for 30 mins to ensure gravity pulls it down, preventing severe esophageal ulcers." },
+        { q: "Rivaroxaban is a newer anticoagulant ending in <span class='c-card'>-xaban</span>. Why do providers prefer it over Warfarin?", a: [ { text: "It does not require routine INR monitoring.", isCorrect: true }, { text: "It has a longer half-life.", isCorrect: false }, { text: "It is an over-the-counter medication.", isCorrect: false }, { text: "It has zero bleeding risk.", isCorrect: false } ], patho: "'-xaban' drugs are Direct Factor Xa Inhibitors. They target clotting so predictably that they don't require the patient to get weekly blood draws to check their INR." },
+        { q: "Amiodarone ends in '-one' but is NOT a steroid. What organ does it notoriously toxify, causing a blue-gray skin hue?", a: [ { text: "The Lungs (Pulmonary Toxicity)", isCorrect: true }, { text: "The Kidneys", isCorrect: false }, { text: "The Brain", isCorrect: false }, { text: "The Stomach", isCorrect: false } ], patho: "Amiodarone is a potent antiarrhythmic packed with iodine. It accumulates in tissues, primarily causing fatal pulmonary fibrosis (lungs) and 'Smurf Syndrome' (blue-gray skin)." },
+        { q: "A patient is prescribed a <span class='c-diur'>-thiazide</span> diuretic. What specific allergy must you check for before administering?", a: [ { text: "Sulfa allergies", isCorrect: true }, { text: "Penicillin allergies", isCorrect: false }, { text: "Iodine/Shellfish allergies", isCorrect: false }, { text: "Latex allergies", isCorrect: false } ], patho: "Thiazide diuretics are sulfonamide derivatives. Giving them to a patient with a documented sulfa allergy can trigger a severe hypersensitivity reaction." },
+        { q: "Spironolactone ends in <span class='c-diur'>-actone</span>. As a Potassium-Sparing diuretic, what electrolyte imbalance is the primary concern?", a: [ { text: "Hyperkalemia", isCorrect: true }, { text: "Hypokalemia", isCorrect: false }, { text: "Hypernatremia", isCorrect: false }, { text: "Hypocalcemia", isCorrect: false } ], patho: "Spironolactone blocks aldosterone in the distal tubule. Instead of dumping potassium (like Loop diuretics), it aggressively holds onto it, putting the patient at risk for lethal hyperkalemia." },
+        { q: "A patient starts an SSRI ending in <span class='c-cns'>-pram</span> or <span class='c-cns'>-ine</span>. What should you teach them about the onset of action?", a: [ { text: "It takes 4-6 weeks to reach full therapeutic effect.", isCorrect: true }, { text: "It works immediately after the first dose.", isCorrect: false }, { text: "It takes 6 months to notice any mood changes.", isCorrect: false }, { text: "It should only be taken as needed for sadness.", isCorrect: false } ], patho: "SSRIs block the reuptake of serotonin. However, downstream neuroplastic changes in the brain take 4 to 6 weeks to fully establish." },
+        { q: "Amitriptyline (<span class='c-cns'>-triptyline</span>) is a TCA. Which side effects are most classically associated with this class?", a: [ { text: "Anticholinergic effects (dry mouth, blurred vision, urinary retention)", isCorrect: true }, { text: "Extrapyramidal symptoms (tremors, rigidity)", isCorrect: false }, { text: "Bleeding and easy bruising", isCorrect: false }, { text: "Severe diarrhea and hyper-salivation", isCorrect: false } ], patho: "TCAs increase Serotonin and Norepinephrine but strongly block acetylcholine receptors. Remember the anticholinergic rhyme: 'Can't see, can't pee, can't spit, can't s***'." },
+        { q: "When should a patient take their H2 Blocker ending in <span class='c-gi'>-tidine</span> (like Famotidine)?", a: [ { text: "30 minutes before meals", isCorrect: true }, { text: "Right after eating a heavy meal", isCorrect: false }, { text: "First thing in the morning with a full glass of milk", isCorrect: false }, { text: "At the exact same time as their antacids", isCorrect: false } ], patho: "H2 blockers lower acid secretion. Taking them 30 mins prior to eating suppresses the acid spike that normally accompanies a meal." },
+        { q: "Your patient has a documented severe anaphylactic allergy to <span class='c-abx'>-cillin</span> antibiotics. What other class has a high cross-sensitivity risk?", a: [ { text: "Cephalosporins (Cef- / Ceph-)", isCorrect: true }, { text: "Macrolides (-thromycin)", isCorrect: false }, { text: "Tetracyclines (-cycline)", isCorrect: false }, { text: "Fluoroquinolones (-floxacin)", isCorrect: false } ], patho: "Penicillins and Cephalosporins both contain a Beta-Lactam ring structure. If the immune system attacks the ring in a Penicillin, there is a strong chance it will attack a Cephalosporin too." },
+        { q: "Azithromycin is a Macrolide (<span class='c-abx'>-thromycin</span>). How does it compare to the 'Mean Old Mycins' (Aminoglycosides)?", a: [ { text: "It is generally safer and lacks the severe oto/nephrotoxicity.", isCorrect: true }, { text: "It is much more toxic to the kidneys.", isCorrect: false }, { text: "It is exactly the same and causes deafness.", isCorrect: false }, { text: "It only treats viral infections.", isCorrect: false } ], patho: "Macrolides (-thromycin) are a completely different class than Aminoglycosides (-mycin). Macrolides are generally safer and are commonly prescribed for respiratory infections." },
+        { q: "A patient taking an Antifungal ending in <span class='c-abx'>-azole</span> needs what specific organ function monitored?", a: [ { text: "Liver function (ALT/AST)", isCorrect: true }, { text: "Kidney function (BUN/Creatinine)", isCorrect: false }, { text: "Lung function (FEV1)", isCorrect: false }, { text: "Cardiac function (Ejection Fraction)", isCorrect: false } ], patho: "Systemic antifungals are notoriously hepatotoxic. The nurse must monitor liver enzymes (ALT/AST) and the patient must completely avoid alcohol to prevent liver failure." },
+        { q: "What is a critical nursing intervention for a patient on an Antiviral ending in <span class='c-abx'>-vir</span> (like Acyclovir)?", a: [ { text: "Increase fluids to protect the kidneys.", isCorrect: true }, { text: "Restrict fluids to prevent fluid overload.", isCorrect: false }, { text: "Administer with a high-fat meal.", isCorrect: false }, { text: "Keep the patient strictly on bedrest.", isCorrect: false } ], patho: "Antivirals like Acyclovir can crystallize in the renal tubules (nephrotoxicity). The nurse must encourage aggressive hydration to flush the drug through the kidneys safely." },
+        { q: "A patient arrives in the ER with acute Acetaminophen toxicity after taking an entire bottle of Tylenol. What is the antidote?", a: [ { text: "Acetylcysteine", isCorrect: true }, { text: "Naloxone", isCorrect: false }, { text: "Flumazenil", isCorrect: false }, { text: "Vitamin K", isCorrect: false } ], patho: "Acetaminophen overdose destroys the liver. Acetylcysteine replenishes glutathione stores in the liver, allowing the body to safely metabolize the toxic acetaminophen byproducts." },
+        { q: "A patient's respiratory rate drops to 6 breaths per minute after IV Morphine administration. What do you push?", a: [ { text: "Naloxone (Narcan)", isCorrect: true }, { text: "Protamine Sulfate", isCorrect: false }, { text: "Digoxin Immune Fab", isCorrect: false }, { text: "Deferoxamine", isCorrect: false } ], patho: "Opioids cause profound CNS and respiratory depression by binding to mu receptors. Naloxone is a competitive opioid antagonist that rips the opioid off the receptor instantly." },
+        { q: "Match the toxicity to the correct antidote: Magnesium Sulfate and Iron.", a: [ { text: "Magnesium = Calcium Gluconate | Iron = Deferoxamine", isCorrect: true }, { text: "Magnesium = Deferoxamine | Iron = Calcium Gluconate", isCorrect: false }, { text: "Magnesium = Acetylcysteine | Iron = Flumazenil", isCorrect: false }, { text: "Magnesium = Protamine Sulfate | Iron = Vitamin K", isCorrect: false } ], patho: "Calcium Gluconate antagonizes the neuromuscular depression caused by Magnesium toxicity. Deferoxamine binds to free iron in the blood (chelation) so it can be excreted." },
+        { q: "You don't recognize a drug on the NCLEX. What is the correct order of the 'Safety Assessment' filter to guess the priority action?", a: [ { text: "Airway -> Vital Signs -> Organ Toxicity", isCorrect: true }, { text: "Organ Toxicity -> Vital Signs -> Airway", isCorrect: false }, { text: "Vital Signs -> Airway -> Organ Toxicity", isCorrect: false }, { text: "Ask the provider -> Call pharmacy -> Document", isCorrect: false } ], patho: "This is the ultimate NCLEX hacking tool. If you don't know the drug, evaluate if it ruins Airway (beta blockers in asthma), drops Vitals (BP meds), or kills Organs (mycins/kidneys)." },
+
+        // ---- SET 2: THE REVERSE CONTRAINDICATIONS & PATHOLOGY ----
+        { q: "A patient presents to the ER with life-threatening angioedema (swelling of the lips/airway). Which medication suffix is most likely responsible?", a: [ { text: "-pril (ACE Inhibitors)", isCorrect: true }, { text: "-olol (Beta Blockers)", isCorrect: false }, { text: "-statin (Antilipidemics)", isCorrect: false }, { text: "-semide (Loop Diuretics)", isCorrect: false } ], patho: "Angioedema is a rare but life-threatening side effect of ACE inhibitors (-pril) due to the accumulation of bradykinin, which causes extreme localized vasodilation and vascular permeability." },
+        { q: "Why are ARBs (<span class='c-acei'>-sartan</span>) absolutely contraindicated during pregnancy?", a: [ { text: "They cause severe fetal renal damage and teratogenic effects.", isCorrect: true }, { text: "They cause premature labor contractions.", isCorrect: false }, { text: "They drop the mother's blood sugar too low.", isCorrect: false }, { text: "They cause severe fetal tachycardia.", isCorrect: false } ], patho: "Drugs that act directly on the RAAS system (like ACEs and ARBs) cause fatal renal maldevelopment in the fetus. They are strictly category X." },
+        { q: "A patient with severe Asthma needs blood pressure control. Which suffix should the nurse question if prescribed?", a: [ { text: "-olol (Beta Blockers)", isCorrect: true }, { text: "-dipine (Calcium Channel Blockers)", isCorrect: false }, { text: "-thiazide (Diuretics)", isCorrect: false }, { text: "-sartan (ARBs)", isCorrect: false } ], patho: "Non-selective Beta Blockers block Beta-2 receptors in the lungs, causing deadly bronchospasms in patients with underlying reactive airway diseases like Asthma or COPD." },
+        { q: "Which lab value is most critical to monitor for a patient on Atorvastatin (<span class='c-card'>-statin</span>) complaining of severe leg pain?", a: [ { text: "Creatinine Kinase (CK)", isCorrect: true }, { text: "Hemoglobin", isCorrect: false }, { text: "PT/INR", isCorrect: false }, { text: "White Blood Cell Count", isCorrect: false } ], patho: "Statins can induce Rhabdomyolysis. As muscle tissue breaks down, it releases massive amounts of Creatinine Kinase (CK) into the bloodstream, serving as the primary diagnostic marker." },
+        { q: "A patient with a known allergy to Bactrim (a sulfonamide antibiotic) is prescribed Hydrochlorothiazide. What is the priority action?", a: [ { text: "Hold the medication and call the provider due to cross-sensitivity.", isCorrect: true }, { text: "Give the medication with a full glass of water.", isCorrect: false }, { text: "Administer Benadryl 30 minutes prior.", isCorrect: false }, { text: "Give the medication, it is not an antibiotic.", isCorrect: false } ], patho: "Thiazide diuretics are sulfa-derivatives. Even though they are not antibiotics, the chemical structure is similar enough to trigger a severe anaphylactic sulfa-allergy reaction." },
+        { q: "Which dietary instruction is crucial for a patient taking Spironolactone (<span class='c-diur'>-actone</span>)?", a: [ { text: "Avoid salt substitutes because they are loaded with potassium.", isCorrect: true }, { text: "Eat plenty of bananas to prevent cramping.", isCorrect: false }, { text: "Drink grapefruit juice to increase absorption.", isCorrect: false }, { text: "Consume extra dairy for calcium.", isCorrect: false } ], patho: "Spironolactone is Potassium-Sparing. Salt substitutes replace sodium with potassium. Combining them leads to deadly hyperkalemia." },
+        { q: "A patient given Lorazepam (<span class='c-cns'>-pam</span>) is severely lethargic with a respiratory rate of 8. What is the anticipated provider order?", a: [ { text: "Flumazenil", isCorrect: true }, { text: "Epinephrine", isCorrect: false }, { text: "Naloxone", isCorrect: false }, { text: "Acetylcysteine", isCorrect: false } ], patho: "The patient is experiencing Benzodiazepine-induced respiratory depression. Flumazenil is the specific reversal agent that competes for the GABA receptor." },
+        { q: "A patient on Sertraline (<span class='c-cns'>-ine</span>) presents with severe agitation, diaphoresis, and hyperreflexia. What is the suspected condition?", a: [ { text: "Serotonin Syndrome", isCorrect: true }, { text: "Neuroleptic Malignant Syndrome", isCorrect: false }, { text: "Lithium Toxicity", isCorrect: false }, { text: "Malignant Hyperthermia", isCorrect: false } ], patho: "SSRIs can cause Serotonin Syndrome, a life-threatening condition of serotonin toxicity characterized by altered mental status, autonomic instability (sweating/fever), and neuromuscular hyperactivity (hyperreflexia)." },
+        { q: "A patient prescribed Amitriptyline (<span class='c-cns'>-triptyline</span>) complains they haven't voided in 12 hours and their mouth is bone dry. This is due to:", a: [ { text: "Anticholinergic properties of the drug.", isCorrect: true }, { text: "Acute kidney injury.", isCorrect: false }, { text: "Severe dehydration.", isCorrect: false }, { text: "A secondary urinary tract infection.", isCorrect: false } ], patho: "Tricyclic Antidepressants (TCAs) have strong anticholinergic effects, drying up all bodily secretions and paralyzing the detrusor muscle, causing urinary retention." },
+        { q: "Which assessment finding in a patient taking Risperidone (<span class='c-cns'>-ridone</span>) indicates Extrapyramidal Symptoms (EPS)?", a: [ { text: "Shuffling gait, drooling, and tremors.", isCorrect: true }, { text: "High fever and muscle rigidity.", isCorrect: false }, { text: "Yellowing of the sclera.", isCorrect: false }, { text: "Prolonged QT interval.", isCorrect: false } ], patho: "Antipsychotics block dopamine. Blocking dopamine in the basal ganglia mimics Parkinson's Disease, leading to EPS (pseudoparkinsonism, akathisia, dystonia)." },
+        { q: "A patient's Phenytoin (<span class='c-cns'>-toin</span>) level is 25 mcg/mL. What physical assessment findings do you expect?", a: [ { text: "Ataxia, nystagmus, and slurred speech.", isCorrect: true }, { text: "Seizures and muscle spasms.", isCorrect: false }, { text: "Bradycardia and hypotension.", isCorrect: false }, { text: "Bleeding gums and petechiae.", isCorrect: false } ], patho: "The therapeutic range is 10-20. At 25, the patient is toxic. Phenytoin toxicity causes severe CNS depression, manifesting as a 'drunken' appearance (ataxia, eye twitching/nystagmus)." },
+        { q: "Which medication is the absolute priority to administer for a patient in acute, severe bronchospasm?", a: [ { text: "Albuterol (-terol)", isCorrect: true }, { text: "Fluticasone (-sone)", isCorrect: false }, { text: "Ipratropium", isCorrect: false }, { text: "Montelukast", isCorrect: false } ], patho: "Albuterol is a short-acting Beta-2 agonist (SABA). It is the ONLY true 'rescue' inhaler, providing rapid, immediate bronchodilation during an asthma attack." },
+        { q: "How does Pantoprazole (<span class='c-gi'>-prazole</span>) work differently than Famotidine to heal gastric ulcers?", a: [ { text: "It permanently shuts down the proton pumps, completely halting acid production.", isCorrect: true }, { text: "It simply neutralizes the acid that is already there.", isCorrect: false }, { text: "It creates a protective physical coating over the ulcer.", isCorrect: false }, { text: "It speeds up gastric emptying.", isCorrect: false } ], patho: "PPIs (-prazole) bind irreversibly to the H+/K+ ATPase enzyme. They don't just block a receptor; they physically destroy the pump's ability to secrete acid until a new pump is created." },
+        { q: "Which suffix indicates a medication that blocks histamine-2 receptors to lower stomach acid?", a: [ { text: "-tidine", isCorrect: true }, { text: "-prazole", isCorrect: false }, { text: "-setron", isCorrect: false }, { text: "-azole", isCorrect: false } ], patho: "H2 Blockers (like Ranitidine or Famotidine) end in -tidine. They block the histamine receptors on the parietal cells in the stomach." },
+        { q: "Prior to administering Ondansetron (<span class='c-gi'>-setron</span>), the nurse notes a prolonged QT interval on the ECG. What is the risk?", a: [ { text: "Triggering a lethal arrhythmia like Torsades de Pointes.", isCorrect: true }, { text: "Causing complete heart block.", isCorrect: false }, { text: "Inducing a myocardial infarction.", isCorrect: false }, { text: "Causing massive vasodilation and hypotension.", isCorrect: false } ], patho: "Ondansetron further prolongs repolarization. If the QT interval is already stretched, giving the drug can throw the heart into a chaotic, lethal ventricular rhythm." },
+        { q: "A patient is prescribed Ceftriaxone (a Ceph-). What patient history requires immediate clarification?", a: [ { text: "A history of anaphylaxis to Amoxicillin.", isCorrect: true }, { text: "A history of nausea when taking Erythromycin.", isCorrect: false }, { text: "A history of tendonitis with Ciprofloxacin.", isCorrect: false }, { text: "A history of a mild rash with Sulfa drugs.", isCorrect: false } ], patho: "Penicillins and Cephalosporins have a 5-10% cross-sensitivity rate due to their similar Beta-Lactam rings. A true anaphylactic allergy to one is a strong contraindication for the other." },
+        { q: "Why should a patient avoid taking Doxycycline (<span class='c-abx'>-cycline</span>) with a glass of milk?", a: [ { text: "Calcium chelates the drug, preventing it from being absorbed.", isCorrect: true }, { text: "Milk increases the toxicity of the drug.", isCorrect: false }, { text: "It causes severe lactose intolerance.", isCorrect: false }, { text: "It speeds up the metabolism of the drug.", isCorrect: false } ], patho: "Tetracyclines act like magnets to calcium, iron, and magnesium. If taken with milk, the drug binds to the calcium in the stomach and passes right out in the stool unabsorbed." },
+        { q: "Which lab values are most critical to monitor for a patient on Gentamicin (an Aminoglycoside)?", a: [ { text: "BUN and Creatinine", isCorrect: true }, { text: "ALT and AST", isCorrect: false }, { text: "WBC and Platelets", isCorrect: false }, { text: "Amylase and Lipase", isCorrect: false } ], patho: "Aminoglycosides are highly nephrotoxic (kidney killers). The nurse must closely monitor BUN, Creatinine, and urine output to ensure the kidneys aren't failing." },
+        { q: "A patient on Ciprofloxacin (<span class='c-abx'>-floxacin</span>) reports sudden, severe pain in the back of their ankle. What is the likely complication?", a: [ { text: "Achilles tendon rupture", isCorrect: true }, { text: "Deep vein thrombosis", isCorrect: false }, { text: "Gout attack", isCorrect: false }, { text: "Peripheral neuropathy", isCorrect: false } ], patho: "Fluoroquinolones degenerate the extracellular matrix of cartilage and tendons. Sudden heel pain is a massive red flag for an impending or actual Achilles rupture." },
+        { q: "A patient taking Fluconazole (<span class='c-abx'>-azole</span>) wants to have a glass of wine with dinner. What is the best nursing response?", a: [ { text: "Alcohol must be strictly avoided due to a high risk of liver toxicity.", isCorrect: true }, { text: "One glass of wine is perfectly fine.", isCorrect: false }, { text: "You can drink as long as you take the pill 4 hours later.", isCorrect: false }, { text: "Wine is okay, but avoid hard liquor.", isCorrect: false } ], patho: "Systemic antifungals are processed heavily by the liver. Combining them with alcohol creates a massive toxic burden that can quickly lead to acute liver failure." },
+        { q: "What is the primary rationale for pushing IV fluids when administering Acyclovir (<span class='c-abx'>-vir</span>)?", a: [ { text: "To prevent the drug from crystallizing in the renal tubules.", isCorrect: true }, { text: "To dilute the drug so it doesn't burn the vein.", isCorrect: false }, { text: "To increase the patient's blood pressure.", isCorrect: false }, { text: "To counteract the severe diarrhea the drug causes.", isCorrect: false } ], patho: "Acyclovir is poorly soluble in urine. If the patient is dehydrated, the drug forms microscopic crystals that physically tear up the kidney tubules." },
+        { q: "A diabetic patient is started on Prednisone (<span class='c-cns'>-sone</span>). What adjustment might they need?", a: [ { text: "Increased insulin doses due to steroid-induced hyperglycemia.", isCorrect: true }, { text: "Decreased insulin due to risk of hypoglycemia.", isCorrect: false }, { text: "A strict low-protein diet.", isCorrect: false }, { text: "To stop taking their oral diabetic meds entirely.", isCorrect: false } ], patho: "Corticosteroids stimulate the liver to produce glucose (gluconeogenesis) and increase insulin resistance. Diabetics will routinely see massive spikes in their blood sugar while on steroids." },
+        { q: "A patient takes Alendronate (<span class='c-cns'>-dronate</span>) and immediately lies down to sleep. What severe complication are they at risk for?", a: [ { text: "Esophageal ulceration", isCorrect: true }, { text: "Aspiration pneumonia", isCorrect: false }, { text: "Acid reflux", isCorrect: false }, { text: "Spontaneous bone fractures", isCorrect: false } ], patho: "Bisphosphonates are incredibly caustic. If the patient lies flat, the pill or its dissolved contents can reflux into the esophagus, literally burning a hole (ulcer) into the tissue." },
+        { q: "How does Rivaroxaban (<span class='c-card'>-xaban</span>) differ from Warfarin in terms of monitoring?", a: [ { text: "It does not require routine PT/INR blood checks.", isCorrect: true }, { text: "It requires daily aPTT monitoring.", isCorrect: false }, { text: "It requires strict platelet count monitoring.", isCorrect: false }, { text: "It requires monthly liver biopsies.", isCorrect: false } ], patho: "Because Factor Xa inhibitors have a highly predictable dose-response curve, patients are freed from the burden of weekly blood tests that Warfarin requires." },
+        { q: "Before giving Digoxin, you auscultate the apical pulse and count 52 beats per minute. What is your action?", a: [ { text: "Hold the medication.", isCorrect: true }, { text: "Give the medication and chart the finding.", isCorrect: false }, { text: "Give the medication and push Atropine.", isCorrect: false }, { text: "Administer Digibind immediately.", isCorrect: false } ], patho: "Digoxin lowers the heart rate. The absolute safety rule is to hold the drug if the apical pulse (listened to for a full minute) is less than 60 bpm in an adult." },
+        { q: "A patient with bipolar disorder is sweating profusely at the gym daily while on Lithium. Why is this dangerous?", a: [ { text: "Excessive sodium loss through sweat will trigger lithium toxicity.", isCorrect: true }, { text: "Exercise decreases the effectiveness of the drug, causing mania.", isCorrect: false }, { text: "Sweating causes lithium to crystallize in the skin.", isCorrect: false }, { text: "It leads to severe hypernatremia.", isCorrect: false } ], patho: "Lithium and sodium are inversely related in the kidneys. If you sweat out all your sodium, the kidneys panic and hoard lithium, rapidly pushing levels into the toxic zone (>1.5 mEq/L)." },
+        { q: "To prevent Red Man Syndrome, how should Vancomycin be administered?", a: [ { text: "Infused slowly over at least 60 minutes via IV pump.", isCorrect: true }, { text: "Pushed rapidly via IV bolus.", isCorrect: false }, { text: "Given orally with a large meal.", isCorrect: false }, { text: "Given via a deep intramuscular injection.", isCorrect: false } ], patho: "Red Man Syndrome is a rate-dependent infusion reaction. Slowing the IV pump down stops the massive histamine release." },
+        { q: "A patient on Warfarin asks if they can eat spinach. What is the correct teaching?", a: [ { text: "You can eat it, but you must keep your intake highly consistent day-to-day.", isCorrect: true }, { text: "Absolutely not, it will cause you to bleed to death.", isCorrect: false }, { text: "Yes, you should eat as much as possible to help the drug work.", isCorrect: false }, { text: "Only if you cook it thoroughly first.", isCorrect: false } ], patho: "Spinach is packed with Vitamin K (the antidote to Warfarin). The patient doesn't have to avoid it entirely, but they can't have a salad one day and none the rest of the week, or their INR will wildly fluctuate." },
+        { q: "Which lab test is specifically used to monitor the effectiveness of a continuous Heparin infusion?", a: [ { text: "aPTT", isCorrect: true }, { text: "PT/INR", isCorrect: false }, { text: "Bleeding Time", isCorrect: false }, { text: "D-Dimer", isCorrect: false } ], patho: "Heparin works on the intrinsic clotting pathway, measured by the activated Partial Thromboplastin Time (aPTT). Remember: Heparin and aPTT both have 'TT' (two T's together like an H)." },
+        { q: "A patient asks if they can take their Levothyroxine with their morning coffee and toast. Your response?", a: [ { text: "No, it must be taken on an empty stomach with water only.", isCorrect: true }, { text: "Yes, coffee actually speeds up absorption.", isCorrect: false }, { text: "Yes, as long as the toast has no butter.", isCorrect: false }, { text: "No, it should only be taken at night.", isCorrect: false } ], patho: "Levothyroxine is highly sensitive. The calcium in milk/cream or the fiber in food will bind to the hormone, preventing the body from absorbing it." },
+        { q: "A post-op patient is unresponsive with pinpoint pupils and a respiratory rate of 6. What is the first-line medication?", a: [ { text: "Naloxone", isCorrect: true }, { text: "Flumazenil", isCorrect: false }, { text: "Epinephrine", isCorrect: false }, { text: "Atropine", isCorrect: false } ], patho: "Pinpoint pupils and severe respiratory depression are the classic triad of an Opioid overdose. Naloxone (Narcan) is the immediate life-saving antidote." },
+        { q: "A pregnant patient on a Magnesium drip for preeclampsia loses her deep tendon reflexes. What is the antidote?", a: [ { text: "Calcium Gluconate", isCorrect: true }, { text: "Protamine Sulfate", isCorrect: false }, { text: "Vitamin K", isCorrect: false }, { text: "Digibind", isCorrect: false } ], patho: "Magnesium acts as a severe CNS and neuromuscular depressant. Loss of deep tendon reflexes is the first sign of toxicity, soon followed by respiratory arrest. Calcium Gluconate reverses this." },
+        
+        // ---- SET 3: THE NURSING INTERVENTIONS & TEACHING POINTS ----
+        { q: "A patient on Lisinopril (<span class='c-acei'>-pril</span>) asks if they can use a salt substitute for their high blood pressure. Your response?", a: [ { text: "No, salt substitutes contain high amounts of potassium and ACEs also retain potassium.", isCorrect: true }, { text: "Yes, it is a great way to lower sodium intake.", isCorrect: false }, { text: "Only if you take it with meals.", isCorrect: false }, { text: "No, they contain too much iodine.", isCorrect: false } ], patho: "ACE Inhibitors lower aldosterone, which causes the body to retain potassium. Most commercial salt substitutes are actually Potassium Chloride. Combining them causes severe hyperkalemia." },
+        { q: "How does Losartan (<span class='c-acei'>-sartan</span>) differ from Lisinopril in its physical mechanism of action?", a: [ { text: "It blocks the Angiotensin II receptors directly, rather than blocking the conversion enzyme.", isCorrect: true }, { text: "It blocks calcium channels in the heart.", isCorrect: false }, { text: "It stimulates beta receptors in the lungs.", isCorrect: false }, { text: "It increases sodium excretion exclusively in the Loop of Henle.", isCorrect: false } ], patho: "ACE inhibitors stop the creation of Angiotensin II. ARBs (-sartan) let the body create Angiotensin II, but they physically block the receptors so it can't bind and cause vasoconstriction." },
+        { q: "Why must a Type 1 Diabetic be extremely cautious when taking Propranolol (<span class='c-beta'>-olol</span>)?", a: [ { text: "It masks the sympathetic signs of hypoglycemia, like tachycardia and tremors.", isCorrect: true }, { text: "It causes profound hyperglycemia.", isCorrect: false }, { text: "It drastically increases the half-life of insulin.", isCorrect: false }, { text: "It permanently damages the pancreas.", isCorrect: false } ], patho: "When blood sugar drops, the sympathetic nervous system kicks in (fast heart rate, shakes, sweating). Beta blockers suppress this sympathetic response, meaning the diabetic won't feel the warning signs until they pass out." },
+        { q: "A patient taking Amlodipine (<span class='c-card'>-dipine</span>) should be taught to completely avoid which beverage?", a: [ { text: "Grapefruit juice", isCorrect: true }, { text: "Milk", isCorrect: false }, { text: "Cranberry juice", isCorrect: false }, { text: "Green tea", isCorrect: false } ], patho: "Grapefruit juice heavily inhibits the CYP3A4 enzyme in the liver. This stops the breakdown of Calcium Channel Blockers, causing massive drug accumulation and severe hypotension/toxicity." },
+        { q: "When should the nurse instruct the patient to take their daily Simvastatin (<span class='c-card'>-statin</span>)?", a: [ { text: "In the evening, because cholesterol synthesis peaks at night.", isCorrect: true }, { text: "First thing in the morning on an empty stomach.", isCorrect: false }, { text: "Exactly at noon with a high-fat meal.", isCorrect: false }, { text: "Only when experiencing chest pain.", isCorrect: false } ], patho: "The liver produces the vast majority of its cholesterol during the overnight fasting state. Taking a statin in the evening ensures the drug's peak concentration hits right when the liver is working hardest." },
+        { q: "A patient on Furosemide (<span class='c-diur'>-semide</span>) is also taking Digoxin. What is the major risk of this combination?", a: [ { text: "Furosemide causes hypokalemia, which heavily increases the risk of Digoxin toxicity.", isCorrect: true }, { text: "They will cancel each other out, leading to heart failure.", isCorrect: false }, { text: "It causes immediate and profound hyperkalemia.", isCorrect: false }, { text: "It causes irreversible ototoxicity.", isCorrect: false } ], patho: "Digoxin binds to the K+ pump in the heart. If Furosemide dumps all the potassium out of the body (hypokalemia), there is no potassium left to compete with Digoxin, allowing Digoxin to completely take over and become toxic." },
+        { q: "Which comorbidity would cause the nurse to question a new prescription for Hydrochlorothiazide (<span class='c-diur'>-thiazide</span>)?", a: [ { text: "Gout", isCorrect: true }, { text: "Asthma", isCorrect: false }, { text: "Osteoporosis", isCorrect: false }, { text: "Peptic Ulcer Disease", isCorrect: false } ], patho: "Thiazide diuretics cause the kidneys to retain uric acid. In a patient with a history of Gout, this will precipitate a severe and painful flare-up." },
+        { q: "A male patient taking Spironolactone (<span class='c-diur'>-actone</span>) complains of breast tissue growth. Is this normal?", a: [ { text: "Yes, it is an expected endocrine side effect (gynecomastia).", isCorrect: true }, { text: "No, this is a sign of acute liver failure.", isCorrect: false }, { text: "No, it indicates developing breast cancer.", isCorrect: false }, { text: "Yes, but only if they are drinking milk.", isCorrect: false } ], patho: "Spironolactone has a similar steroid structure to sex hormones. It binds to androgen receptors, acting as an anti-androgen, which commonly causes gynecomastia in men and menstrual irregularities in women." },
+        { q: "A patient who has taken Alprazolam (<span class='c-cns'>-pam</span>) daily for 5 years wants to stop today. What is the danger?", a: [ { text: "Abrupt withdrawal can trigger fatal status epilepticus (seizures).", isCorrect: true }, { text: "They will develop severe serotonin syndrome.", isCorrect: false }, { text: "They will fall asleep and not wake up.", isCorrect: false }, { text: "They will suffer a massive heart attack.", isCorrect: false } ], patho: "Benzos constantly depress the CNS. The brain compensates by becoming hyper-excitable. If you suddenly remove the depressant, the hyper-excitable brain throws a massive electrical storm (seizures)." },
+        { q: "A severely depressed patient starts Fluoxetine (<span class='c-cns'>-ine</span>). Two weeks later, they report feeling a sudden burst of energy. What is the priority?", a: [ { text: "Assess for suicidal ideation.", isCorrect: true }, { text: "Discharge them, the medication worked perfectly.", isCorrect: false }, { text: "Hold the medication, they are becoming manic.", isCorrect: false }, { text: "Give them a sedative.", isCorrect: false } ], patho: "It takes 4-6 weeks for the mood to improve on an SSRI, but the physical energy returns in 1-2 weeks. This is the most dangerous time, because the patient is still depressed but now has the energy to carry out a suicide plan." },
+        { q: "To prevent a common complication of Imipramine (<span class='c-cns'>-triptyline</span>), what should you teach the patient?", a: [ { text: "Change positions slowly to prevent orthostatic hypotension.", isCorrect: true }, { text: "Avoid all aged cheeses and meats.", isCorrect: false }, { text: "Drink a gallon of water a day.", isCorrect: false }, { text: "Wear sunglasses indoors.", isCorrect: false } ], patho: "Tricyclic Antidepressants (TCAs) cause significant alpha-1 adrenergic blockade, which prevents blood vessels from constricting when the patient stands up, causing orthostatic hypotension and major fall risks." },
+        { q: "A patient on Haloperidol begins uncontrollably smacking their lips and rolling their tongue. What is this?", a: [ { text: "Tardive Dyskinesia (an irreversible EPS side effect).", isCorrect: true }, { text: "Neuroleptic Malignant Syndrome.", isCorrect: false }, { text: "A normal therapeutic effect of the drug.", isCorrect: false }, { text: "A mild allergic reaction.", isCorrect: false } ], patho: "Long-term use of typical antipsychotics can cause Tardive Dyskinesia (TD), characterized by bizarre facial and tongue movements. It is often irreversible even if the drug is stopped." },
+        { q: "A patient on Phenytoin (<span class='c-cns'>-toin</span>) notices their gums are bleeding and swollen. What is the teaching?", a: [ { text: "This is gingival hyperplasia; use a soft-bristled toothbrush and floss gently.", isCorrect: true }, { text: "Stop the medication immediately, you are toxic.", isCorrect: false }, { text: "Take an extra dose of Vitamin K.", isCorrect: false }, { text: "This means the drug is sub-therapeutic.", isCorrect: false } ], patho: "Gingival hyperplasia (overgrowth of gum tissue) is a very common, non-toxic side effect of Phenytoin. The patient needs rigorous but gentle oral hygiene to prevent infection." },
+        { q: "A patient is prescribed both an Albuterol (<span class='c-beta'>-terol</span>) inhaler and a Fluticasone (steroid) inhaler. How should they take them?", a: [ { text: "Take Albuterol FIRST to open the airways, then the steroid.", isCorrect: true }, { text: "Take the steroid first to reduce inflammation.", isCorrect: false }, { text: "Mix them together in a nebulizer.", isCorrect: false }, { text: "Take them 12 hours apart.", isCorrect: false } ], patho: "Albuterol is a bronchodilator. You must open the lung passages first so that when you inhale the steroid a few minutes later, the steroid can actually travel deep into the lungs to work." },
+        { q: "Long-term use of Pantoprazole (<span class='c-gi'>-prazole</span>) puts the patient at an increased risk for which two conditions?", a: [ { text: "Osteoporosis (bone fractures) and C. difficile infections.", isCorrect: true }, { text: "Liver failure and Glaucoma.", isCorrect: false }, { text: "Hearing loss and Kidney stones.", isCorrect: false }, { text: "Asthma and Eczema.", isCorrect: false } ], patho: "Stomach acid is required to absorb calcium (lack of it leads to osteoporosis) and to kill swallowed bacteria (lack of it allows C. diff spores to survive and colonize the gut)." },
+        { q: "An elderly patient is admitted with sudden, severe confusion. They recently started taking Cimetidine (<span class='c-gi'>-tidine</span>). What do you suspect?", a: [ { text: "H2 blockers frequently cause CNS side effects like confusion in the elderly.", isCorrect: true }, { text: "They are having an ischemic stroke.", isCorrect: false }, { text: "They are experiencing alcohol withdrawal.", isCorrect: false }, { text: "The ulcer has perforated into their brain.", isCorrect: false } ], patho: "While H2 blockers are safe for young people, they easily cross the blood-brain barrier in the elderly, notoriously causing sudden-onset delirium, confusion, and lethargy." },
+        { q: "A patient receiving chemotherapy is prescribed Ondansetron (<span class='c-gi'>-setron</span>). When is the optimal time to give it?", a: [ { text: "30 to 60 minutes BEFORE the chemotherapy infusion begins.", isCorrect: true }, { text: "Immediately after the patient vomits.", isCorrect: false }, { text: "Only at bedtime.", isCorrect: false }, { text: "Mixed directly into the chemotherapy bag.", isCorrect: false } ], patho: "Antiemetics are significantly more effective at PREVENTING nausea than stopping it once it starts. You must block the serotonin receptors before the chemo triggers them." },
+        { q: "A 22-year-old female is prescribed Amoxicillin (<span class='c-abx'>-cillin</span>) for strep throat. What critical education is needed?", a: [ { text: "Use a backup method of birth control; it decreases the effectiveness of oral contraceptives.", isCorrect: true }, { text: "Avoid all dairy products for 10 days.", isCorrect: false }, { text: "Take it with a shot of alcohol to increase absorption.", isCorrect: false }, { text: "It will turn your urine orange.", isCorrect: false } ], patho: "Penicillins and Tetracyclines alter gut flora, preventing the reabsorption of estrogen in the GI tract. This drastically lowers the blood levels of oral contraceptives, leading to unplanned pregnancies." },
+        { q: "A patient taking Cefazolin (a <span class='c-abx'>Ceph-</span>) goes to a party and has a beer. What will happen?", a: [ { text: "A severe Disulfiram-like reaction (violent vomiting, flushing, headache).", isCorrect: true }, { text: "Nothing, it is perfectly safe.", isCorrect: false }, { text: "The beer will neutralize the antibiotic.", isCorrect: false }, { text: "They will fall asleep instantly.", isCorrect: false } ], patho: "Certain Cephalosporins block the breakdown of acetaldehyde (a byproduct of alcohol). If the patient drinks alcohol, acetaldehyde builds up to toxic levels, causing a violently miserable reaction." },
+        { q: "A patient on Doxycycline (<span class='c-abx'>-cycline</span>) is going on a beach vacation. What must they do?", a: [ { text: "Wear heavy sunscreen and protective clothing due to severe photosensitivity.", isCorrect: true }, { text: "Drink ocean water to increase absorption.", isCorrect: false }, { text: "Take the medication with a large glass of milk.", isCorrect: false }, { text: "Stop taking it while in the sun.", isCorrect: false } ], patho: "Tetracyclines (and Fluoroquinolones/Sulfa drugs) make the skin highly reactive to UV light. Even brief sun exposure can cause severe, blistering sunburns." },
+        { q: "The provider orders a 'trough' level for Tobramycin (<span class='c-abx'>-mycin</span>). When do you draw this blood?", a: [ { text: "Exactly 30 minutes BEFORE the next scheduled dose.", isCorrect: true }, { text: "30 minutes AFTER the dose finishes infusing.", isCorrect: false }, { text: "Right in the middle of the infusion.", isCorrect: false }, { text: "At random, it doesn't matter.", isCorrect: false } ], patho: "A 'trough' is the lowest concentration of drug in the patient's blood. It must be drawn right before the next dose is given to ensure the drug is clearing the kidneys safely." },
+        { q: "A patient on Erythromycin (<span class='c-abx'>-thromycin</span>) develops a sudden, wide QRS and prolonged QT on the monitor. What is the risk?", a: [ { text: "Torsades de Pointes (lethal ventricular arrhythmia).", isCorrect: true }, { text: "A harmless artifact.", isCorrect: false }, { text: "Atrial Fibrillation.", isCorrect: false }, { text: "First Degree Heart Block.", isCorrect: false } ], patho: "Macrolides can prolong the QT interval (delaying ventricular repolarization). This sets the stage for the heart to slip into Torsades, a potentially fatal rhythm." },
+        { q: "Why are Fluoroquinolones like Levofloxacin (<span class='c-abx'>-floxacin</span>) contraindicated in children under 18?", a: [ { text: "They interfere with cartilage development and cause severe musculoskeletal damage.", isCorrect: true }, { text: "They cause permanent deafness.", isCorrect: false }, { text: "They stunt brain development.", isCorrect: false }, { text: "Children are allergic to them by default.", isCorrect: false } ], patho: "Because Fluoroquinolones degenerate the extracellular matrix, giving them to children with actively growing bones and cartilage will cause irreversible joint/tendon damage." },
+        { q: "A patient on Ketoconazole (<span class='c-abx'>-azole</span>) reports their urine is dark brown and stools are clay-colored. This indicates:", a: [ { text: "Hepatotoxicity (liver failure).", isCorrect: true }, { text: "Nephrotoxicity (kidney failure).", isCorrect: false }, { text: "A normal, expected side effect of the dye.", isCorrect: false }, { text: "A massive GI bleed.", isCorrect: false } ], patho: "Systemic antifungals are hard on the liver. Dark urine (bilirubin spilling into urine) and clay-colored stools (lack of bile in the GI tract) are classic late signs of severe liver damage." },
+        { q: "A patient with genital herpes starts Valacyclovir (<span class='c-abx'>-vir</span>) and asks when they will be cured. Your response?", a: [ { text: "This medication does not cure the virus, it only shortens and prevents outbreaks.", isCorrect: true }, { text: "It will cure you in exactly 14 days.", isCorrect: false }, { text: "You are already cured after the first pill.", isCorrect: false }, { text: "It only cures the symptoms, but not the rash.", isCorrect: false } ], patho: "Antivirals for Herpes (HSV) suppress viral replication, which speeds up healing and reduces the frequency of lesions, but the virus permanently lives dormant in the nerve ganglia." },
+        { q: "A patient stops taking their Prednisone (<span class='c-cns'>-sone</span>) abruptly after 6 months. What life-threatening event will occur?", a: [ { text: "Addisonian Crisis (severe hypotension and cardiovascular collapse).", isCorrect: true }, { text: "Cushing's Syndrome.", isCorrect: false }, { text: "Thyroid Storm.", isCorrect: false }, { text: "Status Asthmaticus.", isCorrect: false } ], patho: "Taking exogenous steroids puts the adrenal glands to sleep. If you suddenly stop the drug, the body has NO cortisol, leading to massive shock and death. They MUST be tapered." },
+        { q: "To maximize absorption, when must a patient take their Risedronate (<span class='c-cns'>-dronate</span>)?", a: [ { text: "First thing in the morning, on an empty stomach, with a full glass of plain water.", isCorrect: true }, { text: "Right before bed with a glass of milk.", isCorrect: false }, { text: "In the middle of a heavy meal.", isCorrect: false }, { text: "Whenever they feel bone pain.", isCorrect: false } ], patho: "Bisphosphonates have virtually zero bioavailability. If there is ANYTHING in the stomach (food, coffee, juice, meds), the drug binds to it instead of being absorbed." },
+        { q: "What is a universal teaching point for any patient on Apixaban or Rivaroxaban (<span class='c-card'>-xaban</span>)?", a: [ { text: "Use an electric razor and a soft-bristle toothbrush to prevent bleeding.", isCorrect: true }, { text: "Get your INR checked every single Tuesday.", isCorrect: false }, { text: "Avoid all green leafy vegetables permanently.", isCorrect: false }, { text: "Take an Aspirin daily to help it work better.", isCorrect: false } ], patho: "Unlike Warfarin, the -xabans do not require INR checks or strict Vitamin K diets. However, they are potent blood thinners, so standard bleeding precautions (electric razors, soft brushes, fall prevention) are mandatory." },
+        { q: "What electrolyte imbalance is the most common precipitating factor for Digoxin toxicity?", a: [ { text: "Hypokalemia (low potassium leaves more binding sites open for Digoxin).", isCorrect: true }, { text: "Hypernatremia.", isCorrect: false }, { text: "Hypercalcemia.", isCorrect: false }, { text: "Hypomagnesemia.", isCorrect: false } ], patho: "Potassium and Digoxin compete for the exact same receptors on the heart muscle. If potassium is low, Digoxin has no competition, binds to everything, and causes severe toxicity." },
+        { q: "How much daily fluid intake should a patient on Lithium maintain to prevent toxicity?", a: [ { text: "At least 2 to 3 Liters (2000-3000 mL) of water per day.", isCorrect: true }, { text: "Less than 1 Liter to prevent diluting the drug.", isCorrect: false }, { text: "Fluids don't matter for Lithium.", isCorrect: false }, { text: "Only drink when thirsty.", isCorrect: false } ], patho: "Lithium is a salt. Dehydration concentrates the salt in the blood, quickly crossing the narrow therapeutic window (0.6-1.2) into fatal toxicity." },
+        { q: "If a patient on Vancomycin develops Oliguria (low urine output), what is the priority action?", a: [ { text: "Hold the dose and check BUN/Creatinine (nephrotoxicity).", isCorrect: true }, { text: "Push IV fluids rapidly to flush the kidneys.", isCorrect: false }, { text: "Give a diuretic.", isCorrect: false }, { text: "Insert a Foley catheter.", isCorrect: false } ], patho: "Vancomycin is notoriously nephrotoxic. A sudden drop in urine output is a glaring red flag that the kidneys are failing and the drug must be stopped." },
+        { q: "A patient is started on IV Heparin and oral Warfarin at the same time. Why?", a: [ { text: "Warfarin takes 3-5 days to work; Heparin provides immediate bridging coverage.", isCorrect: true }, { text: "It is a mistake, the nurse should question the order.", isCorrect: false }, { text: "Heparin prevents arterial clots and Warfarin prevents venous clots.", isCorrect: false }, { text: "They synergize to dissolve the clot instantly.", isCorrect: false } ], patho: "Warfarin works by slowly stopping the liver from making new clotting factors, which takes several days. Heparin works instantly in the blood to keep the patient safe until the Warfarin kicks in." },
+        { q: "A patient with a DVT asks how long the Heparin will take to dissolve the clot. Your response?", a: [ { text: "Heparin does not dissolve clots; it only prevents them from getting bigger.", isCorrect: true }, { text: "Usually about 24 to 48 hours.", isCorrect: false }, { text: "Only a few minutes.", isCorrect: false }, { text: "It depends on the size of the clot.", isCorrect: false } ], patho: "Anticoagulants (Heparin/Warfarin/-xabans) DO NOT dissolve clots. They only prevent the clot from expanding while the body's own fibrinolytic system slowly breaks it down." },
+        { q: "A patient's TSH levels are normal after 3 months of Levothyroxine. They ask to stop taking it. Your response?", a: [ { text: "This is a life-long replacement therapy. You cannot stop taking it.", isCorrect: true }, { text: "Yes, you can stop since your thyroid is cured.", isCorrect: false }, { text: "You can taper it off over the next 4 weeks.", isCorrect: false }, { text: "Only take it when you feel tired now.", isCorrect: false } ], patho: "Hypothyroidism is generally irreversible. The drug replaces the hormone the body can no longer make. If they stop the drug, the symptoms will immediately return." },
+        { q: "A patient on Amiodarone complains of seeing 'halos' around lights, but their Digoxin level is normal. What is it?", a: [ { text: "Corneal microdeposits (a common side effect of Amiodarone).", isCorrect: true }, { text: "A detached retina.", isCorrect: false }, { text: "Acute Glaucoma.", isCorrect: false }, { text: "A brain tumor.", isCorrect: false } ], patho: "Amiodarone is heavily lipophilic and deposits into tissues everywhere. It specifically deposits in the cornea, causing visual halos, though it rarely causes permanent vision loss." },
+        { q: "You administered Naloxone to an overdosed patient who woke up. 45 minutes later, they are unresponsive again. Why?", a: [ { text: "Naloxone's half-life is shorter than most opioids; they fell back into the overdose.", isCorrect: true }, { text: "The Naloxone was expired.", isCorrect: false }, { text: "They must have taken a different drug.", isCorrect: false }, { text: "They had an allergic reaction to the Naloxone.", isCorrect: false } ], patho: "Naloxone only lasts about 30-90 minutes. Long-acting opioids (like Methadone or extended-release morphine) will outlast the antidote, requiring continuous Naloxone drips or multiple pushes." },
+        { q: "What is the absolute maximum daily dose of Acetaminophen for a healthy adult to prevent liver failure?", a: [ { text: "4,000 mg (4 grams) per day.", isCorrect: true }, { text: "1,000 mg per day.", isCorrect: false }, { text: "8,000 mg per day.", isCorrect: false }, { text: "10,000 mg per day.", isCorrect: false } ], patho: "Taking more than 4g of Acetaminophen a day overwhelms the liver's glutathione stores, leading to the buildup of a toxic metabolite (NAPQI) that rapidly kills liver cells." },
+        { q: "How should liquid Iron supplements be administered to prevent a permanent side effect?", a: [ { text: "Diluted in juice and drank through a straw to prevent teeth staining.", isCorrect: true }, { text: "Given as an IM injection in the deltoid.", isCorrect: false }, { text: "Swished around the mouth to increase absorption.", isCorrect: false }, { text: "Mixed with hot tea.", isCorrect: false } ], patho: "Liquid iron will permanently stain the enamel of the teeth black/gray. It must be diluted (vitamin C juice helps absorption) and bypassed past the teeth using a straw." },
+
+        // ---- SET 4: THE EXAMINER'S TRICK (CLINICAL VIGNETTES) ----
+        { q: "A patient on Lisinopril (<span class='c-acei'>-pril</span>) has a Potassium of 5.8 mEq/L. The nurse notes spiked T-waves on the ECG. What is the priority?", a: [ { text: "Hold the ACE inhibitor and notify the provider.", isCorrect: true }, { text: "Push IV Potassium immediately.", isCorrect: false }, { text: "Administer the drug and document the finding.", isCorrect: false }, { text: "Give a bronchodilator.", isCorrect: false } ], patho: "ACE inhibitors cause potassium retention. A level of 5.8 with spiked T-waves is a cardiac emergency (hyperkalemia). You must hold the drug to prevent lethal arrhythmias." },
+        { q: "A female patient taking Losartan (<span class='c-acei'>-sartan</span>) states she has missed her last two menstrual periods. What is the priority order?", a: [ { text: "Obtain a serum HCG (Pregnancy test).", isCorrect: true }, { text: "Increase the dose of Losartan.", isCorrect: false }, { text: "Start her on oral contraceptives.", isCorrect: false }, { text: "Perform a 12-lead ECG.", isCorrect: false } ], patho: "ARBs are strictly Category X in pregnancy. If there is any chance the patient is pregnant, the drug must be stopped immediately to prevent fatal fetal renal damage." },
+        { q: "A patient with heart failure on Metoprolol (<span class='c-beta'>-olol</span>) presents with 3+ pitting edema and a weight gain of 4 lbs in 24 hours. What should you do?", a: [ { text: "Hold the drug; this indicates worsening heart failure.", isCorrect: true }, { text: "Give the drug to help lower the blood pressure.", isCorrect: false }, { text: "Double the dose to fix the edema.", isCorrect: false }, { text: "Push IV normal saline.", isCorrect: false } ], patho: "Beta blockers lower the heart's contractility. While used for chronic heart failure, if the patient goes into ACUTE decompensated heart failure (sudden edema/weight gain), giving a beta blocker will crash the heart." },
+        { q: "A patient taking Nifedipine (<span class='c-card'>-dipine</span>) complains of mild swelling in their ankles, but their lungs are clear and breathing is normal. What is this?", a: [ { text: "A normal, expected side effect of vasodilation.", isCorrect: true }, { text: "A sign of acute kidney failure.", isCorrect: false }, { text: "An anaphylactic allergic reaction.", isCorrect: false }, { text: "A sign of severe, worsening right-sided heart failure.", isCorrect: false } ], patho: "CCBs aggressively dilate peripheral blood vessels, causing gravity to pull fluid into the ankles (peripheral edema). As long as the lungs are clear (no pulmonary edema), this is an expected finding, not an emergency." },
+        { q: "A patient on Rosuvastatin (<span class='c-card'>-statin</span>) tells you their urine looks like 'dark tea.' What lab value are you anticipating the provider will order?", a: [ { text: "Creatinine Kinase (CK) to check for Rhabdomyolysis.", isCorrect: true }, { text: "A fasting blood glucose.", isCorrect: false }, { text: "A white blood cell count.", isCorrect: false }, { text: "A lipid panel to check cholesterol.", isCorrect: false } ], patho: "Dark tea-colored urine is a classic sign that myoglobin from destroyed muscle fibers is clogging the kidneys. This indicates Statin-induced Rhabdomyolysis, a massive emergency." },
+        { q: "The provider orders 80mg of IV Furosemide (<span class='c-diur'>-semide</span>) to be pushed over 1 minute for a patient in fluid overload. Why must you question this?", a: [ { text: "Pushing Loop Diuretics too fast causes permanent deafness (ototoxicity).", isCorrect: true }, { text: "The dose is too small to be effective.", isCorrect: false }, { text: "Furosemide cannot be given intravenously.", isCorrect: false }, { text: "It will cause the patient's blood sugar to spike.", isCorrect: false } ], patho: "Loop diuretics should generally be pushed at a rate no faster than 20mg per minute. Pushing 80mg in 60 seconds will cause a massive fluid shift in the ear, destroying the patient's hearing." },
+        { q: "A patient with a documented severe allergy to Bactrim (Sulfamethoxazole) is prescribed Chlorthalidone (<span class='c-diur'>-thiazide</span>). What is the risk?", a: [ { text: "Cross-sensitivity anaphylaxis (Thiazides are sulfa drugs).", isCorrect: true }, { text: "There is no risk; one is a diuretic and one is an antibiotic.", isCorrect: false }, { text: "It will cause severe hypoglycemia.", isCorrect: false }, { text: "It will cause Achilles tendon rupture.", isCorrect: false } ], patho: "Always check for Sulfa allergies before giving a Thiazide diuretic. The molecular structures are nearly identical, and the immune system will attack them both." },
+        { q: "A patient on Spironolactone (<span class='c-diur'>-actone</span>) comes in with muscle weakness and an ECG showing widened QRS complexes. What electrolyte is likely the culprit?", a: [ { text: "Potassium (Hyperkalemia).", isCorrect: true }, { text: "Sodium (Hyponatremia).", isCorrect: false }, { text: "Calcium (Hypocalcemia).", isCorrect: false }, { text: "Magnesium (Hypomagnesemia).", isCorrect: false } ], patho: "Spironolactone is a Potassium-Sparing diuretic. Muscle weakness and widened QRS/spiked T-waves are the hallmark signs that potassium has climbed to a lethal level." },
+        { q: "You find a patient unarousable with an empty bottle of Diazepam (<span class='c-cns'>-pam</span>) next to them. The provider orders Flumazenil. What must you have at the bedside?", a: [ { text: "Seizure precautions (padded rails, suction).", isCorrect: true }, { text: "A defibrillator.", isCorrect: false }, { text: "A central line kit.", isCorrect: false }, { text: "A warm blanket.", isCorrect: false } ], patho: "Flumazenil rapidly reverses the CNS depression of benzos. The sudden awakening of the brain can violently trigger status epilepticus. You must be ready for them to seize." },
+        { q: "A patient on Escitalopram (<span class='c-cns'>-pram</span>) starts taking over-the-counter St. John's Wort for extra mood support. What life-threatening condition are they risking?", a: [ { text: "Serotonin Syndrome.", isCorrect: true }, { text: "Neuroleptic Malignant Syndrome.", isCorrect: false }, { text: "Tardive Dyskinesia.", isCorrect: false }, { text: "Lithium Toxicity.", isCorrect: false } ], patho: "St. John's Wort is a mild, natural SSRI. Combining it with a prescription SSRI floods the brain with too much serotonin, causing rigidity, fever, and autonomic instability." },
+        { q: "A patient taking Nortriptyline (<span class='c-cns'>-triptyline</span>) complains of severe constipation and blurry vision. What is the best nursing action?", a: [ { text: "Encourage high fiber, increased fluids, and hard candies for dry mouth.", isCorrect: true }, { text: "Hold the medication and call a code.", isCorrect: false }, { text: "Administer an antidote immediately.", isCorrect: false }, { text: "Tell them to stop taking the medication.", isCorrect: false } ], patho: "TCAs have strong anticholinergic properties. Constipation, dry mouth, and blurred vision are expected, non-lethal side effects that the nurse must manage with symptom relief." },
+        { q: "A patient on Clozapine (<span class='c-cns'>-pine</span>) has a WBC count of 2,000/mm3 and a high fever. What is the immediate concern?", a: [ { text: "Agranulocytosis (lethal drop in white blood cells).", isCorrect: true }, { text: "A normal therapeutic response.", isCorrect: false }, { text: "Extrapyramidal Symptoms (EPS).", isCorrect: false }, { text: "Tardive Dyskinesia.", isCorrect: false } ], patho: "Clozapine is notorious for destroying the bone marrow's ability to make white blood cells (agranulocytosis). A fever in these patients is an absolute emergency, as they have zero immune system." },
+        { q: "A patient's Phenytoin (<span class='c-cns'>-toin</span>) level comes back at 8 mcg/mL. What is the patient at immediate risk for?", a: [ { text: "Seizures (the level is subtherapeutic).", isCorrect: true }, { text: "Severe toxicity (ataxia and nystagmus).", isCorrect: false }, { text: "Liver failure.", isCorrect: false }, { text: "Cardiac arrest.", isCorrect: false } ], patho: "The therapeutic window is 10 to 20 mcg/mL. A level of 8 means there is not enough drug in the blood to stabilize the brain, putting them at high risk for a seizure." },
+        { q: "A patient is wheezing heavily. They have a Salmeterol inhaler and an Albuterol (<span class='c-beta'>-terol</span>) inhaler. Which one should they use?", a: [ { text: "Albuterol (it is a short-acting rescue inhaler).", isCorrect: true }, { text: "Salmeterol (it works faster).", isCorrect: false }, { text: "Both at the exact same time.", isCorrect: false }, { text: "Neither, they should take an oral steroid.", isCorrect: false } ], patho: "Salmeterol is Long-Acting (LABA) and takes too long to work during an attack. Albuterol is Short-Acting (SABA) and is the ONLY inhaler that will save their life in an acute airway emergency." },
+        { q: "An elderly patient on long-term Omeprazole (<span class='c-gi'>-prazole</span>) reports frequent, foul-smelling, watery diarrhea. What opportunistic infection do you suspect?", a: [ { text: "Clostridium difficile (C. diff).", isCorrect: true }, { text: "Helicobacter pylori.", isCorrect: false }, { text: "Salmonella.", isCorrect: false }, { text: "Norovirus.", isCorrect: false } ], patho: "PPIs remove the acidic environment of the stomach, which is the body's primary defense against ingested bacteria. This allows C. diff spores to survive the stomach and colonize the bowel." },
+        { q: "A patient is prescribed both Famotidine (<span class='c-gi'>-tidine</span>) and an antacid (Calcium Carbonate). How should they be scheduled?", a: [ { text: "Take them at least 1 to 2 hours apart.", isCorrect: true }, { text: "Take them at the exact same time for maximum effect.", isCorrect: false }, { text: "Crush them together in applesauce.", isCorrect: false }, { text: "Take the antacid in the morning and the H2 blocker at night only.", isCorrect: false } ], patho: "Antacids neutralize stomach acid instantly, creating a base environment that prevents the absorption of almost all other medications. They must be spaced out." },
+        { q: "A patient with a history of Torsades de Pointes is nauseous. Why might the provider avoid ordering Ondansetron (<span class='c-gi'>-setron</span>)?", a: [ { text: "It drastically prolongs the QT interval.", isCorrect: true }, { text: "It causes severe hypertension.", isCorrect: false }, { text: "It will cause uncontrollable vomiting.", isCorrect: false }, { text: "It will cause the patient to seize.", isCorrect: false } ], patho: "Ondansetron stretches the QT interval on an ECG. Giving it to a patient who already has a history of Torsades (a lethal rhythm caused by long QT intervals) is highly dangerous." },
+        { q: "A female patient on Amoxicillin (<span class='c-abx'>-cillin</span>) calls stating she missed a birth control pill and had unprotected sex. Your response?", a: [ { text: "Advise taking an emergency contraceptive, as penicillins make oral birth control fail.", isCorrect: true }, { text: "Tell her not to worry, antibiotics have no effect on hormones.", isCorrect: false }, { text: "Tell her to double her dose of Amoxicillin.", isCorrect: false }, { text: "Tell her to stop taking the antibiotic.", isCorrect: false } ], patho: "Broad-spectrum antibiotics kill the gut flora responsible for reabsorbing estrogen. This drops the blood levels of oral contraceptives, leading to an extremely high risk of unplanned pregnancy." },
+        { q: "A patient is prescribed Cephalexin (<span class='c-abx'>Ceph-</span>) but states they get full-body hives and wheeze when taking Amoxicillin. Your action?", a: [ { text: "Hold the Cephalexin and notify the provider (Beta-Lactam cross-reactivity).", isCorrect: true }, { text: "Give the medication, they are completely different classes.", isCorrect: false }, { text: "Give the medication but push Benadryl first.", isCorrect: false }, { text: "Give it orally instead of IV.", isCorrect: false } ], patho: "While the cross-reactivity rate is low (5-10%), a history of true anaphylaxis (hives/airway swelling) to a Penicillin is an absolute contraindication to giving a Cephalosporin." },
+        { q: "A teenager taking Minocycline (<span class='c-abx'>-cycline</span>) for acne complains of a severe, blistering sunburn after 20 minutes at the pool. What is this?", a: [ { text: "Severe photosensitivity (an expected side effect requiring sun protection).", isCorrect: true }, { text: "An anaphylactic reaction to the chlorine.", isCorrect: false }, { text: "A sign of liver failure.", isCorrect: false }, { text: "A sign of Stevens-Johnson Syndrome.", isCorrect: false } ], patho: "Tetracyclines make the skin highly reactive to UV radiation. Patients must be heavily educated to wear sunscreen, long sleeves, and wide hats when outdoors." },
+        { q: "A patient on Gentamicin (<span class='c-abx'>-mycin</span>) has a BUN of 45 and a Creatinine of 3.2. What should you do before giving the next dose?", a: [ { text: "Hold the dose and call the provider (Acute Kidney Injury).", isCorrect: true }, { text: "Give the dose as ordered.", isCorrect: false }, { text: "Push IV fluids to dilute the dose.", isCorrect: false }, { text: "Give half the dose.", isCorrect: false } ], patho: "Aminoglycosides are highly nephrotoxic. A BUN of 45 (normal ~10-20) and a Creatinine of 3.2 (normal ~0.6-1.2) indicate the kidneys are actively failing. Giving more drug will permanently destroy them." },
+        { q: "A patient with pneumonia is prescribed Azithromycin (<span class='c-abx'>-thromycin</span>). Why is this preferred over Gentamicin?", a: [ { text: "Macrolides are safer and do not typically cause severe kidney and ear destruction.", isCorrect: true }, { text: "Macrolides are much cheaper.", isCorrect: false }, { text: "Gentamicin cannot treat pneumonia.", isCorrect: false }, { text: "Macrolides work in 5 minutes.", isCorrect: false } ], patho: "While they sound similar, Macrolides (-thromycin) do not carry the terrifying nephrotoxic and ototoxic baggage that the 'Mean Old Mycins' (Aminoglycosides) do." },
+        { q: "An athletic patient taking Ciprofloxacin (<span class='c-abx'>-floxacin</span>) reports sharp pain in their heel when walking. What is your priority action?", a: [ { text: "Instruct them to stay completely off the foot (impending Achilles tendon rupture).", isCorrect: true }, { text: "Tell them to take ibuprofen and push through the pain.", isCorrect: false }, { text: "Wrap the foot in a warm compress.", isCorrect: false }, { text: "Tell them this is normal muscle cramping.", isCorrect: false } ], patho: "Fluoroquinolones attack the collagen in tendons. Any sign of heel pain is a medical emergency; the patient must become non-weight bearing immediately before the tendon completely snaps." },
+        { q: "A patient taking Fluconazole (<span class='c-abx'>-azole</span>) has an AST of 150 and an ALT of 165. What assessment finding would you look for next?", a: [ { text: "Jaundice (yellowing of the skin/eyes) indicating liver failure.", isCorrect: true }, { text: "Tinnitus (ringing in the ears).", isCorrect: false }, { text: "Peripheral edema.", isCorrect: false }, { text: "A severe dry cough.", isCorrect: false } ], patho: "Antifungals are notoriously hepatotoxic. Elevated AST/ALT enzymes prove the liver is dying. The nurse must immediately assess for physical signs of liver failure, like jaundice and dark urine." },
+        { q: "You are hanging an IV bag of Acyclovir (<span class='c-abx'>-vir</span>). What else should you ensure the patient is receiving to protect them?", a: [ { text: "Aggressive hydration (IV or PO fluids) to prevent renal crystallization.", isCorrect: true }, { text: "A continuous cardiac monitor.", isCorrect: false }, { text: "Strict airborne isolation.", isCorrect: false }, { text: "A high-fat diet.", isCorrect: false } ], patho: "Acyclovir forms microscopic shards of glass (crystals) in the kidneys if the patient is dry. You must push fluids to keep the urine dilute and flush the drug safely out of the body." },
+        { q: "A patient on Dexamethasone (<span class='c-cns'>-sone</span>) for 3 weeks has a blood sugar of 250 mg/dL but is NOT diabetic. Your response?", a: [ { text: "Document it; steroid-induced hyperglycemia is expected and may require temporary insulin.", isCorrect: true }, { text: "Call a code; they are in DKA.", isCorrect: false }, { text: "Hold the steroid immediately.", isCorrect: false }, { text: "Give them a glass of orange juice.", isCorrect: false } ], patho: "Steroids force the liver to pump out glucose (gluconeogenesis). It is entirely normal for non-diabetic patients to require sliding scale insulin while admitted on heavy steroid therapies." },
+        { q: "A patient takes Ibandronate (<span class='c-cns'>-dronate</span>) and asks if they can lay on the couch to watch TV. Your response?", a: [ { text: "No, you must remain strictly upright for 30-60 minutes to prevent a hole burning in your esophagus.", isCorrect: true }, { text: "Yes, as long as you use a pillow.", isCorrect: false }, { text: "Yes, laying down helps the drug absorb.", isCorrect: false }, { text: "Only if you drink milk first.", isCorrect: false } ], patho: "Bisphosphonates are incredibly caustic to mucosal tissue. Gravity is the only thing keeping the pill in the stomach. If they lay down, it will reflux and cause severe esophageal ulceration." },
+        { q: "A patient on Apixaban (<span class='c-card'>-xaban</span>) asks what diet changes they need to make, as their friend on Warfarin avoids salads. Your response?", a: [ { text: "You do not need to restrict Vitamin K (leafy greens) on Apixaban.", isCorrect: true }, { text: "You must also avoid all leafy greens.", isCorrect: false }, { text: "You need to eat extra salads to help the drug work.", isCorrect: false }, { text: "You must avoid all red meat.", isCorrect: false } ], patho: "Unlike Warfarin, which works by blocking Vitamin K in the liver, Xa inhibitors work directly on the clotting cascade in the blood. Diet has absolutely no effect on their efficacy." },
+        { q: "You check the apical pulse of a 4-month-old infant on Digoxin and count 88 beats per minute. What is your action?", a: [ { text: "Hold the drug (the cutoff for holding Digoxin in infants is <90 bpm).", isCorrect: true }, { text: "Give the drug, this is a normal infant heart rate.", isCorrect: false }, { text: "Give the drug and push Atropine.", isCorrect: false }, { text: "Double the dose.", isCorrect: false } ], patho: "The safety limits for Digoxin are age-dependent. You hold for an Adult <60, an Older Child <70, and an Infant <90. An infant with a HR of 88 is bradycardic." },
+        { q: "A patient on Lithium develops severe gastroenteritis with 3 days of vomiting and diarrhea. Why must they stop taking Lithium immediately?", a: [ { text: "Massive fluid and sodium loss will cause rapid, fatal Lithium toxicity.", isCorrect: true }, { text: "The diarrhea will wash the drug out of their system.", isCorrect: false }, { text: "Lithium causes GI bleeding.", isCorrect: false }, { text: "Lithium will stop the vomiting.", isCorrect: false } ], patho: "Lithium relies on a perfect balance of sodium and water in the kidneys. Vomiting and diarrhea dump all the body's sodium and water, forcing the kidneys to hold onto the toxic Lithium." },
+        { q: "The lab calls with a Vancomycin trough level of 32 mcg/mL. The next dose is due now. Action?", a: [ { text: "Hold the dose. The level is highly toxic (normal is 10-20).", isCorrect: true }, { text: "Give the dose as ordered.", isCorrect: false }, { text: "Give half the dose.", isCorrect: false }, { text: "Speed up the IV pump.", isCorrect: false } ], patho: "A trough level must be between 10 and 20 to be safe. At 32, the patient's kidneys and ears are actively taking damage. You must hold the dose and let the provider lower the prescription." },
+        { q: "A patient on Warfarin starts taking herbal supplements like Ginkgo Biloba, Garlic, and Ginseng. What is the danger?", a: [ { text: "These 'G' herbs drastically increase bleeding risk.", isCorrect: true }, { text: "They will cause massive blood clots.", isCorrect: false }, { text: "They will cause liver failure.", isCorrect: false }, { text: "There is no danger, they are natural.", isCorrect: false } ], patho: "The examiners love the 'G' herbs (Ginkgo, Garlic, Ginseng, Ginger). All of them have anti-platelet properties. Mixing them with Warfarin turns the patient into a massive hemorrhage risk." },
+        { q: "A patient on a Heparin drip has an aPTT of 150 seconds. They have blood in their urine. What is the priority?", a: [ { text: "Stop the Heparin drip immediately and prepare Protamine Sulfate.", isCorrect: true }, { text: "Slow the drip down by half.", isCorrect: false }, { text: "Give Vitamin K.", isCorrect: false }, { text: "Call a code blue.", isCorrect: false } ], patho: "A normal aPTT is ~30-40, and therapeutic is ~60-80. At 150 seconds, the patient's blood is like water, and they are actively bleeding internally. Stop the drug before they bleed to death." },
+        { q: "A patient taking Levothyroxine says their heart is racing, they are sweating, and they've lost 10 lbs in a week. What is happening?", a: [ { text: "The dose is too high, pushing them into hyperthyroidism (Thyroid Storm risk).", isCorrect: true }, { text: "The dose is too low, they are still hypothyroid.", isCorrect: false }, { text: "They are having an allergic reaction.", isCorrect: false }, { text: "This is a normal therapeutic response.", isCorrect: false } ], patho: "Levothyroxine ramps up the basal metabolic rate. If you give too much, you rev the engine too high, causing tachycardia, weight loss, heat intolerance, and potentially a lethal Thyroid Storm." },
+        { q: "A patient on Amiodarone presents with a dry cough, dyspnea, and bilateral crackles in the lungs. What is suspected?", a: [ { text: "Amiodarone-induced Pulmonary Fibrosis.", isCorrect: true }, { text: "A normal side effect of the medication.", isCorrect: false }, { text: "Acute Asthma.", isCorrect: false }, { text: "Tuberculosis.", isCorrect: false } ], patho: "Amiodarone is incredibly toxic to the lungs. Any new respiratory symptoms in a patient taking this drug must be treated as life-threatening pulmonary toxicity." },
+        { q: "A patient is given Naloxone for a heroin overdose. They wake up agitated and in severe pain. Why?", a: [ { text: "Naloxone puts the patient into immediate, violent opioid withdrawal.", isCorrect: true }, { text: "Naloxone causes severe hallucinations.", isCorrect: false }, { text: "They are having an allergic reaction to the Naloxone.", isCorrect: false }, { text: "Naloxone damages the nerve endings.", isCorrect: false } ], patho: "Naloxone violently rips all opioids off the mu receptors instantly. While it saves their life, it thrusts them instantly into peak withdrawal, causing severe pain, aggression, and autonomic distress." },
+        { q: "A pregnant patient with preeclampsia is on a Magnesium drip. Her respiratory rate drops to 10 and her Deep Tendon Reflexes are 0. Priority?", a: [ { text: "Stop the drip and administer IV Calcium Gluconate.", isCorrect: true }, { text: "Give Naloxone.", isCorrect: false }, { text: "Start CPR.", isCorrect: false }, { text: "Give Protamine Sulfate.", isCorrect: false } ], patho: "Magnesium acts as a severe CNS depressant. Absent reflexes and a dropping respiratory rate mean the diaphragm is about to paralyze. Calcium Gluconate must be given to reverse the block." },
+        { q: "You encounter a medication named 'Zafirlukast' on the test and don't know it. Using the safety filter, what is your first thought?", a: [ { text: "Does this drug compromise the Airway? (Yes, it's an asthma maintenance drug).", isCorrect: true }, { text: "Does it kill the kidneys?", isCorrect: false }, { text: "Does it drop the blood pressure?", isCorrect: false }, { text: "Is it a controlled substance?", isCorrect: false } ], patho: "When in doubt, always start with Airway. 'Zafirlukast' is a leukotriene receptor antagonist used for chronic asthma. If you guessed it affected the lungs based on the ABC filter, you'd likely get the question right." }
+    ];
+
+    let gameQuestions = [];
+    let correctCount = 0;
+    let wrongCount = 0;
+    let currentQuestionData = null;
+
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function startGame() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        correctCount = 0;
+        wrongCount = 0;
+        updateHUD();
+        gameQuestions = shuffle([...allQuestions]);
+        nextQuestion();
+    }
+
+    function updateHUD() {
+        document.getElementById('score-display').innerText = correctCount;
+        document.getElementById('strikes-display').innerText = wrongCount;
+    }
+
+    function nextQuestion() {
+        if (correctCount >= 20 || wrongCount >= 5 || gameQuestions.length === 0) {
+            triggerEndGame();
+            return;
+        }
+
+        document.getElementById('feedback-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+
+        currentQuestionData = gameQuestions.pop();
+        document.getElementById('question-text').innerHTML = currentQuestionData.q;
+
+        const answersContainer = document.getElementById('answers-container');
+        answersContainer.innerHTML = '';
+        
+        let shuffledAnswers = shuffle([...currentQuestionData.a]);
+
+        shuffledAnswers.forEach(ans => {
+            let btn = document.createElement('button');
+            btn.innerHTML = ans.text;
+            btn.onclick = () => checkAnswer(ans.isCorrect);
+            answersContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(isCorrect) {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('feedback-screen').classList.remove('hidden');
+        
+        const fTitle = document.getElementById('feedback-title');
+        const sComment = document.getElementById('sarcastic-comment');
+        
+        if (isCorrect) {
+            playSfx('correct');
+            correctCount++;
+            fTitle.innerText = "CORRECT.";
+            fTitle.className = "correct-txt";
+            sComment.innerText = sarcasticCorrect[Math.floor(Math.random() * sarcasticCorrect.length)];
+        } else {
+            playSfx('wrong');
+            wrongCount++;
+            fTitle.innerText = "WRONG.";
+            fTitle.className = "wrong-txt";
+            sComment.innerText = sarcasticWrong[Math.floor(Math.random() * sarcasticWrong.length)];
+        }
+
+        document.getElementById('patho-explanation').innerText = "PATHO / MOA: " + currentQuestionData.patho;
+        updateHUD();
+    }
+
+    function triggerEndGame() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('feedback-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+
+        const eTitle = document.getElementById('end-title');
+        document.getElementById('final-score').innerText = correctCount;
+
+        if (correctCount >= 20) {
+            eTitle.innerText = "SYSTEM CONQUERED";
+            eTitle.style.color = "var(--green)";
+            document.getElementById('job-ranking').innerText = "Dangerously Competent Nurse";
+        } else {
+            eTitle.innerText = "GAME OVER. YOU FLATLINED.";
+            eTitle.style.color = "var(--red)";
+            let rankIndex = correctCount;
+            if (rankIndex >= jobs.length) rankIndex = jobs.length - 1;
+            document.getElementById('job-ranking').innerText = jobs[rankIndex];
+        }
+    }
+</script>
+</body>
+</html>
